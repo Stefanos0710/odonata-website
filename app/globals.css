@@ -116,37 +116,48 @@ h3 { font-size: 1.15rem; }
   border-bottom: 1px solid var(--line);
 }
 .contour-map { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; }
-.contours path { fill: none; stroke: var(--line); stroke-width: 1; }
+.contours path { fill: none; stroke: var(--line); stroke-width: 1; transition: stroke 0.25s, stroke-width 0.25s; }
 .contours path.index-line { stroke: color-mix(in oklab, var(--line), var(--ink) 25%); stroke-width: 1.4; }
-.flight-glow { fill: none; stroke: var(--violet); stroke-width: 12; stroke-linecap: round; opacity: 0.14; }
-.flight-path { fill: none; stroke: url(#flight-gradient); stroke-width: 3; stroke-linecap: round; }
+.map-label { fill: var(--muted); font: italic 400 16px var(--serif); paint-order: stroke; stroke: var(--paper); stroke-width: 5px; stroke-linejoin: round; }
+.map-label.centre { text-anchor: middle; }
+.min-mark { fill: none; stroke: var(--lime); stroke-width: 1.5; stroke-linecap: round; }
+.min-mark .min-centre { fill: var(--lime); stroke: none; }
+.trail { fill: none; stroke: var(--violet); stroke-width: 2.25; stroke-linejoin: round; stroke-linecap: round; }
+.to-go { fill: none; stroke: var(--muted); stroke-width: 1.75; stroke-dasharray: 0.1 7; stroke-linecap: round; }
+.gleam { display: none; fill: none; stroke: var(--lime); stroke-width: 3.5; stroke-linecap: round; }
 .wp .hit { fill: transparent; }
-.wp .dot { fill: var(--paper); stroke: var(--violet); stroke-width: 2; transition: r 0.15s, fill 0.15s; }
-.wp:hover .dot, .wp:focus-visible .dot { r: 9px; fill: var(--lime); stroke: var(--ink); }
+.wp .dot { pointer-events: none; fill: var(--violet); stroke: var(--paper); stroke-width: 1.5; transform-box: fill-box; transform-origin: center; transition: r 0.15s, fill 0.15s; }
+.wp.latest .dot { fill: var(--lime); stroke: var(--paper); stroke-width: 2; }
+.wp:hover .dot, .wp:focus-visible .dot { r: 8px; fill: var(--lime); stroke: var(--paper); stroke-width: 2.5; }
 .wp:focus-visible { outline: none; }
 .wp .tip { opacity: 0; pointer-events: none; transition: opacity 0.12s, transform 0.12s; transform: translateY(4px); }
 .wp:hover .tip, .wp:focus-visible .tip { opacity: 1; transform: none; }
 .tip rect { fill: var(--ink); }
-.tip text { fill: var(--paper); font-family: var(--sans); }
+.tip text { fill: var(--paper); font-family: var(--sans); stroke: none; }
 .tip-title { font-size: 13px; font-weight: 650; }
 .tip-meta { font-size: 11.5px; opacity: 0.8; }
-/* While a session is hovered, lift the map above the text so its label is never covered. */
-.contour-map:has(.wp:hover, .wp:focus-visible) { z-index: 2; }
-.here-dot { fill: var(--lime); stroke: var(--paper); stroke-width: 3; }
-.here-pulse { fill: none; stroke: var(--lime); stroke-width: 2; transform-box: fill-box; transform-origin: center; }
+/* Sessions sit on their own layer: only it rises above the text while a tooltip shows. */
+.map-points { pointer-events: none; }
+.map-points .wp { pointer-events: auto; }
+.map-points:has(.wp:hover, .wp:focus-visible) { z-index: 2; }
+
+/* Intro: the contours ripple out from the minimum, then the descent is drawn and each session pops in as the
+   line reaches it. Afterwards a light keeps running down the path. */
 @media (prefers-reduced-motion: no-preference) {
-  .flight-path, .flight-glow { stroke-dasharray: 1; stroke-dashoffset: 1; animation: fly 2.8s 0.3s cubic-bezier(.4,.1,.3,1) forwards; }
-  .wp .dot { opacity: 0; animation: appear 0.3s forwards; }
-  .here { opacity: 0; animation: appear 0.4s 2.9s forwards; }
-  .here-pulse { animation: pulse 2.4s 3.1s ease-out infinite; }
+  .contours path { stroke-dasharray: 1; animation: draw 1.8s var(--d) cubic-bezier(.3,.7,.2,1) both; }
+  .trail { stroke-dasharray: 1; animation: draw 2.4s 0.9s cubic-bezier(.5,1,.89,1) both; }
+  .wp .dot { animation: pop 0.45s var(--d) cubic-bezier(.3,1.6,.5,1) both; }
+  .to-go, .map-labels { animation: appear 0.6s 3.2s both; }
+  .gleam { display: inline; stroke-dasharray: 0.04 1; animation: gleam 5s 4s cubic-bezier(.4,0,.6,1) infinite both; }
 }
 .hero-text, .tally, .hero-hint { pointer-events: none; }
 .hero-text a { pointer-events: auto; }
 .hero-hint { position: relative; z-index: 1; margin: -1.5rem 0 0; color: var(--muted); font-size: 0.9rem; }
 @media (hover: none) { .hero-hint { display: none; } }
-@keyframes fly { to { stroke-dashoffset: 0; } }
-@keyframes appear { to { opacity: 1; } }
-@keyframes pulse { from { transform: scale(1); opacity: 0.9; } to { transform: scale(3.2); opacity: 0; } }
+@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes appear { from { opacity: 0; } }
+@keyframes pop { from { opacity: 0; transform: scale(0.2); } }
+@keyframes gleam { from { stroke-dashoffset: 0.04; } to { stroke-dashoffset: -1; } }
 
 .hero-text { position: relative; z-index: 1; max-width: 46rem; }
 .hero h1 {
@@ -167,7 +178,7 @@ h3 { font-size: 1.15rem; }
 .tally dd { margin: 0; font-size: 2.6rem; font-weight: 750; font-variation-settings: "wdth" 112; line-height: 1; font-variant-numeric: tabular-nums; }
 /* Narrow screens: the map gets its own band above the text instead of running underneath it. */
 @media (max-width: 900px) {
-  .hero { --map-h: clamp(15rem, 55vw, 24rem); padding-top: calc(7rem + var(--map-h)); min-height: 0; gap: 2rem; }
+  .hero { --map-h: clamp(18rem, 88vw, 26rem); padding-top: calc(7rem + var(--map-h)); min-height: 0; gap: 2rem; }
   .contour-map { inset: 6rem 0 auto; height: var(--map-h); mask-image: linear-gradient(transparent, #000 15%, #000 85%, transparent); }
   .tally { gap: 1rem 2rem; }
   .tally dd { font-size: 2.2rem; }
@@ -337,6 +348,7 @@ h3 { font-size: 1.15rem; }
 .backer-logo { display: grid; place-items: center; min-height: 8rem; padding: 1.25rem 1.5rem; border-radius: var(--radius); background: #fff; }
 .backer-logo img { width: 100%; max-height: 6rem; object-fit: contain; }
 .backer-logo img.mono { filter: brightness(0); } /* R&S ship a light-grey logo for dark headers; black on the white box */
+.backer + .backer { margin-top: 1rem; }
 .backer .eyebrow { margin: 0 0 0.4rem; }
 .backer-text { margin: 0; max-width: var(--measure); color: var(--ink); font: 400 1.2rem/1.5 var(--serif); }
 .backer.minor { margin-top: 1rem; grid-template-columns: minmax(10rem, 15rem) minmax(0, 1fr); gap: 1.5rem; padding: 1.25rem 2rem; }
@@ -564,3 +576,4 @@ h3 { font-size: 1.15rem; }
 .media-video video, .media-video iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; background: #000; }
 .prose p:has(> .media-video) { width: min(100vw - 2rem, 54rem); margin-left: 50%; transform: translateX(-50%); display: grid; gap: 0.75rem; }
 .preview p:has(> .media-video) { width: auto; margin-left: 0; transform: none; }
+

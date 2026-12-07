@@ -79,7 +79,7 @@ export default async function Home() {
           <div><dt>photos & screenshots</dt><dd>{photos}</dd></div>
           {commits > 0 && <div><dt>commits on GitHub</dt><dd>{commits}</dd></div>}
         </dl>
-        <p className="hero-hint">Each point on the path is a build session, bigger means longer. Point at one to see it.</p>
+        <p className="hero-hint">Each dot is a build session: longer sessions take bigger steps down the loss landscape, the dotted line is what's still ahead. Point at one to see it.</p>
       </section>
 
       <section id="partners" className="partners band chapter" aria-labelledby="partners-title">
@@ -96,6 +96,18 @@ export default async function Home() {
             <p className="backer-text">
               Rohde &amp; Schwarz lent me the NVIDIA Jetson Orin NX 16GB, the brain of Odonata v2. It runs the cameras
               and the AI on board, and without it the forest step would not be possible. Thank you!
+            </p>
+          </div>
+        </div>
+        <div className="backer">
+          <div className="backer-logo">
+            <img src="/logos/aisler.svg" alt="AISLER" />
+          </div>
+          <div>
+            <p className="eyebrow">Sponsor</p>
+            <p className="backer-text">
+              <a href="https://aisler.net/en?utm_source=team_website&utm_medium=referral&utm_campaign=student_sponsoring&utm_content=sponsors_page" target="_blank" rel="noopener">AISLER</a>, a PCB manufacturer, gave me
+              &euro;250 of starting credit for my drone. Thank you!
             </p>
           </div>
         </div>
